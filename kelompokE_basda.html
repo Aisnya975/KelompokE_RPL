@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelompok E_Rekayasa Perangkat Lunak</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Babel untuk JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState } from 'https://esm.sh/react@18.2.0';
+        import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+        import { Mail, Lock, Phone, User, AlertCircle, CheckCircle, Eye, EyeOff, X } from 'https://esm.sh/lucide-react@0.284.0';
+
+        const AuthSystem = () => {
+            const [currentView, setCurrentView] = useState('login');
+            const [loginMethod, setLoginMethod] = useState('email');
+            const [registerMethod, setRegisterMethod] = useState('email');
+            const [showPassword, setShowPassword] = useState(false);
+            
+            // Reset Password States
+            const [showResetPassword, setShowResetPassword] = useState(false);
+            const [resetEmail, setResetEmail] = useState('');
+            const [resetToken, setResetToken] = useState('');
+            const [resetErrors, setResetErrors] = useState({});
+            const [showResetTokenModal, setShowResetTokenModal] = useState(false);
+            const [showNewPasswordModal, setShowNewPasswordModal] = useState(false);
+            const [newPassword, setNewPassword] = useState('');
+            const [confirmPassword, setConfirmPassword] = useState('');
+            const [generatedResetToken, setGeneratedResetToken] = useState('');
+            
+            // Login States
+            const [loginData, setLoginData] = useState({
+                username: '',
+                password: ''
+            });
+            const [loginErrors, setLoginErrors] = useState({});
+            
+            // Register States
+            const [registerData, setRegisterData] = useState({
+                userId: '',
+                username: '',
+                email: '',
+                password: '',
+                phoneNumber: ''
+            });
+            const [registerErrors, setRegisterErrors] = useState({});
+            const [showOTPModal, setShowOTPModal] = useState(false);
+            const [otp, setOtp] = useState('');
+            const [otpError, setOtpError] = useState('');
+            const [generatedOTP, setGeneratedOTP] = useState('');
+            const [otpAttempts, setOtpAttempts] = useState(0);
+            
+            // Success States
+            const [successMessage, setSuccessMessage] = useState('');
+            const [isLoggedIn, setIsLoggedIn] = useState(false);
+            const [currentUser, setCurrentUser] = useState(null);
+            const [showTikTokFeatures, setShowTikTokFeatures] = useState(false);
+
+            // Simulated user database
+            const [users] = useState([
+                {
+                    userId: 'user001',
+                    username: 'johndoe',
+                    email: 'john@example.com',
+                    password: 'Password123',
+                    phoneNumber: '081234567890'
+                }
+            ]);
+
+            // ==================== VALIDATION FUNCTIONS ====================
+            
+            const validateEmail = (email) => {
+                if (!email) return 'Email tidak boleh kosong';
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) return 'Format email tidak valid';
+                return '';
+            };
+
+            const validatePhone = (phone) => {
+                if (!phone) return 'Nomor HP tidak boleh kosong';
+                if (phone.length < 10) return 'Format nomor HP tidak valid (min 10 digit)';
+                if (phone.length > 13) return 'Format nomor HP tidak valid (max 13 digit)';
+                if (!/^\d+$/.test(phone)) return 'Nomor HP harus berupa angka';
+                return '';
+            };
+
+            const validateUsername = (username) => {
+                if (!username) return 'Username tidak boleh kosong';
+                if (username.includes(' ')) return 'Username tidak boleh mengandung spasi';
+                if (username.length < 3) return 'Username minimal 3 karakter';
+                return '';
+            };
+
+            const validatePassword = (password) => {
+                if (!password) return 'Password tidak boleh kosong';
+                if (password.length < 8) return 'Password minimal 8 karakter';
+                if (password.length > 20) return 'Password maksimal 20 karakter';
+                return '';
+            };
+
+            const validateOTP = (otpCode) => {
+                if (!otpCode) return 'Kode OTP tidak boleh kosong';
+                if (otpCode.length !== 6) return 'Kode OTP harus 6 digit';
+                if (!/^\d+$/.test(otpCode)) return 'Kode OTP harus berupa angka';
+                return '';
+            };
+
+            // ==================== LOGIN FUNCTIONS ====================
+            
+            const handleLoginChange = (e) => {
+                const { name, value } = e.target;
+                setLoginData(prev => ({ ...prev, [name]: value }));
+                setLoginErrors(prev => ({ ...prev, [name]: '' }));
+            };
+
+            const validateLoginCredentials = () => {
+                const errors = {};
+                
+                if (loginMethod === 'email') {
+                    // Simple check if logic requires email format or just allows username string
+                    // For this demo, let's assume if it contains '@' it's email, else basic string check
+                    if (!loginData.username) errors.username = "Username/Email tidak boleh kosong";
+                }
+
+                const passwordError = validatePassword(loginData.password);
+                if (passwordError) errors.password = passwordError;
+
+                return errors;
+            };
+
+            const handleLogin = () => {
+                const errors = validateLoginCredentials();
+                
+                if (Object.keys(errors).length > 0) {
+                    setLoginErrors(errors);
+                    return;
+                }
+
+                const user = users.find(u => 
+                    (u.email === loginData.username || u.phoneNumber === loginData.username || u.username === loginData.username) &&
+                    u.password === loginData.password
+                );
+
+                if (!user) {
+                    setLoginErrors({ username: 'Username atau password salah' });
+                    return;
+                }
+
+                setCurrentUser(user);
+                setIsLoggedIn(true);
+                setSuccessMessage('Login berhasil!');
+                setLoginData({ username: '', password: '' });
+            };
+
+            const handleSocialLogin = (provider) => {
+                setSuccessMessage(`Login dengan ${provider} berhasil!`);
+                setCurrentUser({ username: `User ${provider}`, email: `user@${provider}.com` });
+                setIsLoggedIn(true);
+            };
+
+            // ==================== REGISTER FUNCTIONS ====================
+            
+            const handleRegisterChange = (e) => {
+                const { name, value } = e.target;
+                setRegisterData(prev => ({ ...prev, [name]: value }));
+                setRegisterErrors(prev => ({ ...prev, [name]: '' }));
+            };
+
+            const validateRegisterData = () => {
+                const errors = {};
+
+                const usernameError = validateUsername(registerData.username);
+                if (usernameError) errors.username = usernameError;
+
+                if (users.find(u => u.username === registerData.username)) {
+                    errors.username = 'Username sudah terdaftar';
+                }
+
+                const emailError = validateEmail(registerData.email);
+                if (emailError) errors.email = emailError;
+
+                const phoneError = validatePhone(registerData.phoneNumber);
+                if (phoneError) errors.phoneNumber = phoneError;
+
+                const passwordError = validatePassword(registerData.password);
+                if (passwordError) errors.password = passwordError;
+
+                return errors;
+            };
+
+            const generateOTP = () => {
+                return Math.floor(100000 + Math.random() * 900000).toString();
+            };
+
+            const handleRegister = () => {
+                const errors = validateRegisterData();
+                
+                if (Object.keys(errors).length > 0) {
+                    setRegisterErrors(errors);
+                    return;
+                }
+
+                const newOTP = generateOTP();
+                setGeneratedOTP(newOTP);
+                setShowOTPModal(true);
+                setOtpAttempts(0);
+            };
+
+            const handleVerifyOTP = () => {
+                const otpValidationError = validateOTP(otp);
+                
+                if (otpValidationError) {
+                    setOtpError(otpValidationError);
+                    return;
+                }
+
+                if (otp !== generatedOTP) {
+                    setOtpAttempts(prev => prev + 1);
+                    
+                    if (otpAttempts >= 2) {
+                        setOtpError('Maksimal percobaan tercapai. Silakan daftar ulang.');
+                        setTimeout(() => {
+                            setShowOTPModal(false);
+                            setOtp('');
+                            setOtpError('');
+                            setOtpAttempts(0);
+                        }, 2000);
+                        return;
+                    }
+                    
+                    setOtpError('Kode OTP salah');
+                    return;
+                }
+
+                setSuccessMessage('Registrasi berhasil! Silakan login.');
+                setShowOTPModal(false);
+                setOtp('');
+                setRegisterData({
+                    userId: '',
+                    username: '',
+                    email: '',
+                    password: '',
+                    phoneNumber: ''
+                });
+                setCurrentView('login');
+            };
+
+            // ==================== LOGOUT FUNCTION ====================
+            
+            const handleLogout = () => {
+                setIsLoggedIn(false);
+                setCurrentUser(null);
+                setShowTikTokFeatures(false);
+                setSuccessMessage('Logout berhasil!');
+                setTimeout(() => setSuccessMessage(''), 3000);
+            };
+
+            // ==================== RESET PASSWORD FUNCTIONS ====================
+            
+            const handleResetPasswordRequest = () => {
+                const emailError = validateEmail(resetEmail);
+                
+                if (emailError) {
+                    setResetErrors({ email: emailError });
+                    return;
+                }
+
+                const user = users.find(u => u.email === resetEmail);
+                
+                if (!user) {
+                    setResetErrors({ email: 'Email tidak terdaftar' });
+                    return;
+                }
+
+                const token = Math.floor(100000 + Math.random() * 900000).toString();
+                setGeneratedResetToken(token);
+                setShowResetTokenModal(true);
+                setShowResetPassword(false); // Close the initial email modal
+                setResetErrors({});
+            };
+
+            const handleVerifyResetToken = () => {
+                if (!resetToken) {
+                    setResetErrors({ token: 'Token tidak boleh kosong' });
+                    return;
+                }
+
+                if (resetToken.length !== 6) {
+                    setResetErrors({ token: 'Token harus 6 digit' });
+                    return;
+                }
+
+                if (resetToken !== generatedResetToken) {
+                    setResetErrors({ token: 'Token tidak valid' });
+                    return;
+                }
+
+                setShowResetTokenModal(false);
+                setShowNewPasswordModal(true);
+                setResetErrors({});
+            };
+
+            const handleUpdatePassword = () => {
+                const errors = {};
+
+                const passwordError = validatePassword(newPassword);
+                if (passwordError) {
+                    errors.newPassword = passwordError;
+                }
+
+                if (!confirmPassword) {
+                    errors.confirmPassword = 'Konfirmasi password tidak boleh kosong';
+                } else if (newPassword !== confirmPassword) {
+                    errors.confirmPassword = 'Password tidak cocok';
+                }
+
+                if (Object.keys(errors).length > 0) {
+                    setResetErrors(errors);
+                    return;
+                }
+
+                setSuccessMessage('Password berhasil diubah! Silakan login.');
+                setShowNewPasswordModal(false);
+                setShowResetPassword(false);
+                setResetEmail('');
+                setResetToken('');
+                setNewPassword('');
+                setConfirmPassword('');
+                setResetErrors({});
+            };
+
+            const closeResetPassword = () => {
+                setShowResetPassword(false);
+                setResetEmail('');
+                setResetToken('');
+                setNewPassword('');
+                setConfirmPassword('');
+                setResetErrors({});
+                setShowResetTokenModal(false);
+                setShowNewPasswordModal(false);
+            };
+
+            // ==================== RENDER COMPONENTS ====================
+
+            if (isLoggedIn && showTikTokFeatures) {
+                return (
+                    <div className="min-h-screen bg-black text-white">
+                        {/* Header */}
+                        <div className="bg-gradient-to-r from-pink-500 to-purple-600 p-4 flex items-center justify-between sticky top-0 z-50">
+                            <h1 className="text-2xl font-bold">TikTok</h1>
+                            <div className="flex items-center gap-4">
+                                <span className="text-sm hidden md:block">{currentUser.username}</span>
+                                <button
+                                    onClick={handleLogout}
+                                    className="bg-white text-pink-600 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition text-sm"
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Features Grid */}
+                        <div className="container mx-auto p-4 md:p-8">
+                            <h2 className="text-2xl md:text-3xl font-bold mb-8">Fitur TikTok</h2>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {[
+                                    { icon: '📹', title: 'Upload Video', desc: 'Buat dan upload video TikTok Anda', color: 'from-pink-600 to-purple-700' },
+                                    { icon: '🔍', title: 'Explore', desc: 'Jelajahi video trending', color: 'from-blue-600 to-cyan-700' },
+                                    { icon: '📡', title: 'Live Streaming', desc: 'Mulai siaran langsung', color: 'from-red-600 to-orange-700' },
+                                    { icon: '💬', title: 'Messages', desc: 'Chat dengan teman', color: 'from-green-600 to-teal-700' },
+                                    { icon: '👤', title: 'Profile', desc: 'Edit profil dan statistik', color: 'from-purple-600 to-indigo-700' },
+                                    { icon: '📊', title: 'Analytics', desc: 'Lihat performa video', color: 'from-yellow-600 to-amber-700' },
+                                ].map((item, index) => (
+                                    <div key={index} className={`bg-gradient-to-br ${item.color} rounded-2xl p-6 hover:scale-105 transition cursor-pointer shadow-lg`}>
+                                        <div className="text-4xl mb-4">{item.icon}</div>
+                                        <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+                                        <p className="text-gray-200 text-sm">{item.desc}</p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* User Stats */}
+                            <div className="mt-12 bg-gray-900 rounded-2xl p-8">
+                                <h3 className="text-2xl font-bold mb-6">Statistik Anda</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="text-center p-4 bg-gray-800 rounded-xl">
+                                        <div className="text-4xl font-bold text-pink-500 mb-2">0</div>
+                                        <div className="text-gray-400">Followers</div>
+                                    </div>
+                                    <div className="text-center p-4 bg-gray-800 rounded-xl">
+                                        <div className="text-4xl font-bold text-purple-500 mb-2">0</div>
+                                        <div className="text-gray-400">Following</div>
+                                    </div>
+                                    <div className="text-center p-4 bg-gray-800 rounded-xl">
+                                        <div className="text-4xl font-bold text-blue-500 mb-2">0</div>
+                                        <div className="text-gray-400">Likes</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (isLoggedIn) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-100 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+                            <div className="text-center mb-6">
+                                <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                                <h2 className="text-3xl font-bold text-gray-800 mb-2">Selamat Datang!</h2>
+                                <p className="text-gray-600">Anda berhasil login</p>
+                            </div>
+                            
+                            <div className="bg-gradient-to-r from-pink-100 to-purple-100 rounded-lg p-6 mb-6">
+                                <p className="text-sm text-gray-600 mb-1">Username</p>
+                                <p className="text-xl font-semibold text-gray-800">{currentUser.username}</p>
+                                <p className="text-sm text-gray-600 mt-3 mb-1">Email</p>
+                                <p className="text-lg text-gray-800">{currentUser.email}</p>
+                            </div>
+
+                            <div className="space-y-3">
+                                <button 
+                                    onClick={() => setShowTikTokFeatures(true)}
+                                    className="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition active:scale-95 shadow-md"
+                                >
+                                    Akses Fitur TikTok
+                                </button>
+                                <button 
+                                    onClick={handleLogout}
+                                    className="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition active:scale-95"
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-100 flex items-center justify-center p-4 font-sans">
+                    <div className="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-4xl w-full flex flex-col md:flex-row">
+                        
+                        {/* Left Panel - Branding */}
+                        <div className="bg-gradient-to-br from-pink-500 to-purple-600 p-8 md:w-1/3 flex flex-col justify-center text-white relative overflow-hidden">
+                            <div className="relative z-10">
+                                <h1 className="text-4xl font-bold mb-4">TikTok</h1>
+                                <p className="text-lg opacity-90">Autentifikasi & Registrasi User</p>
+                                <div className="mt-8 space-y-3 text-sm opacity-80">
+                                    <p className="flex items-center gap-2"><CheckCircle className="w-4 h-4" /> Login dengan Email/SMS</p>
+                                    <p className="flex items-center gap-2"><CheckCircle className="w-4 h-4" /> Login dengan Social Media</p>
+                                    <p className="flex items-center gap-2"><CheckCircle className="w-4 h-4" /> Verifikasi OTP</p>
+                                    <p className="flex items-center gap-2"><CheckCircle className="w-4 h-4" /> Keamanan Terjamin</p>
+                                </div>
+                            </div>
+                            {/* Decorative circles */}
+                            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white opacity-10"></div>
+                            <div className="absolute bottom-0 left-0 -ml-8 -mb-8 w-40 h-40 rounded-full bg-white opacity-10"></div>
+                        </div>
+
+                        {/* Right Panel - Forms */}
+                        <div className="p-8 md:w-2/3 relative">
+                            {/* Success Message */}
+                            {successMessage && (
+                                <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg flex items-center animate-fade-in-down">
+                                    <CheckCircle className="w-5 h-5 mr-2" />
+                                    {successMessage}
+                                </div>
+                            )}
+
+                            {/* Tab Navigation */}
+                            <div className="flex mb-6 border-b">
+                                <button
+                                    onClick={() => setCurrentView('login')}
+                                    className={`flex-1 py-3 font-semibold transition ${
+                                        currentView === 'login'
+                                            ? 'text-pink-600 border-b-2 border-pink-600'
+                                            : 'text-gray-500 hover:text-gray-700'
+                                    }`}
+                                >
+                                    Login
+                                </button>
+                                <button
+                                    onClick={() => setCurrentView('register')}
+                                    className={`flex-1 py-3 font-semibold transition ${
+                                        currentView === 'register'
+                                            ? 'text-pink-600 border-b-2 border-pink-600'
+                                            : 'text-gray-500 hover:text-gray-700'
+                                    }`}
+                                >
+                                    Register
+                                </button>
+                            </div>
+
+                            {/* LOGIN FORM */}
+                            {currentView === 'login' && (
+                                <div className="animate-fade-in">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-6">Masuk ke Akun Anda</h2>
+                                    
+                                    <div className="flex gap-2 mb-6">
+                                        <button
+                                            onClick={() => setLoginMethod('email')}
+                                            className={`flex-1 py-2 px-4 rounded-lg font-medium transition text-sm ${
+                                                loginMethod === 'email'
+                                                    ? 'bg-pink-100 text-pink-600 border-2 border-pink-600'
+                                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-transparent'
+                                            }`}
+                                        >
+                                            Email/HP
+                                        </button>
+                                        <button
+                                            onClick={() => setLoginMethod('social')}
+                                            className={`flex-1 py-2 px-4 rounded-lg font-medium transition text-sm ${
+                                                loginMethod === 'social'
+                                                    ? 'bg-pink-100 text-pink-600 border-2 border-pink-600'
+                                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-transparent'
+                                            }`}
+                                        >
+                                            Social Media
+                                        </button>
+                                    </div>
+
+                                    {loginMethod === 'email' ? (
+                                        <>
+                                            <div className="mb-4">
+                                                <label className="block text-gray-700 font-medium mb-2 text-sm">Username / Email / No. HP</label>
+                                                <div className="relative">
+                                                    <Mail className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                                                    <input
+                                                        type="text"
+                                                        name="username"
+                                                        value={loginData.username}
+                                                        onChange={handleLoginChange}
+                                                        placeholder="Masukkan username/email"
+                                                        className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 ${
+                                                            loginErrors.username ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-pink-500'
+                                                        }`}
+                                                    />
+                                                </div>
+                                                {loginErrors.username && (
+                                                    <div className="flex items-center mt-1 text-red-500 text-sm">
+                                                        <AlertCircle className="w-4 h-4 mr-1" />
+                                                        {loginErrors.username}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="mb-2">
+                                                <label className="block text-gray-700 font-medium mb-2 text-sm">Password</label>
+                                                <div className="relative">
+                                                    <Lock className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                                                    <input
+                                                        type={showPassword ? 'text' : 'password'}
+                                                        name="password"
+                                                        value={loginData.password}
+                                                        onChange={handleLoginChange}
+                                                        placeholder="Masukkan password"
+                                                        className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:outline-none focus:ring-2 ${
+                                                            loginErrors.password ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-pink-500'
+                                                        }`}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowPassword(!showPassword)}
+                                                        className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                                                    >
+                                                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                                    </button>
+                                                </div>
+                                                {loginErrors.password && (
+                                                    <div className="flex items-center mt-1 text-red-500 text-sm">
+                                                        <AlertCircle className="w-4 h-4 mr-1" />
+                                                        {loginErrors.password}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Forgot Password Link - Added to fix reachable code */}
+                                            <div className="text-right mb-6">
+                                                <button 
+                                                    onClick={() => setShowResetPassword(true)}
+                                                    className="text-sm text-pink-600 hover:text-pink-800 font-medium"
+                                                >
+                                                    Lupa Password?
+                                                </button>
+                                            </div>
+
+                                            <button
+                                                onClick={handleLogin}
+                                                className="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition shadow-md"
+                                            >
+                                                Login
+                                            </button>
+
+                                            <p className="text-center text-xs text-gray-500 mt-4 bg-gray-50 p-2 rounded border border-gray-100">
+                                                Demo Account: <span className="font-mono text-gray-700">john@example.com</span> / <span className="font-mono text-gray-700">Password123</span>
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            <button onClick={() => handleSocialLogin('Google')} className="w-full bg-white border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-50 transition flex items-center justify-center gap-2">
+                                                <span className="font-bold">G</span> Login dengan Google
+                                            </button>
+                                            <button onClick={() => handleSocialLogin('Facebook')} className="w-full bg-[#1877F2] text-white py-3 rounded-lg font-semibold hover:bg-[#166fe5] transition">
+                                                Login dengan Facebook
+                                            </button>
+                                            <button onClick={() => handleSocialLogin('Twitter')} className="w-full bg-[#1DA1F2] text-white py-3 rounded-lg font-semibold hover:bg-[#1a91da] transition">
+                                                Login dengan Twitter
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* REGISTER FORM */}
+                            {currentView === 'register' && (
+                                <div className="animate-fade-in">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-6">Buat Akun Baru</h2>
+                                    
+                                    <div className="flex gap-2 mb-6">
+                                        <button
+                                            onClick={() => setRegisterMethod('email')}
+                                            className={`flex-1 py-2 px-4 rounded-lg font-medium transition text-sm ${
+                                                registerMethod === 'email'
+                                                    ? 'bg-pink-100 text-pink-600 border-2 border-pink-600'
+                                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-transparent'
+                                            }`}
+                                        >
+                                            Email/HP
+                                        </button>
+                                        <button
+                                            onClick={() => setRegisterMethod('social')}
+                                            className={`flex-1 py-2 px-4 rounded-lg font-medium transition text-sm ${
+                                                registerMethod === 'social'
+                                                    ? 'bg-pink-100 text-pink-600 border-2 border-pink-600'
+                                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-transparent'
+                                            }`}
+                                        >
+                                            Social Media
+                                        </button>
+                                    </div>
+
+                                    {registerMethod === 'email' ? (
+                                        <>
+                                            <div className="mb-4">
+                                                <label className="block text-gray-700 font-medium mb-2 text-sm">Username</label>
+                                                <div className="relative">
+                                                    <User className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                                                    <input
+                                                        type="text"
+                                                        name="username"
+                                                        value={registerData.username}
+                                                        onChange={handleRegisterChange}
+                                                        placeholder="Username (min. 3 karakter)"
+                                                        className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 ${
+                                                            registerErrors.username ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-pink-500'
+                                                        }`}
+                                                    />
+                                                </div>
+                                                {registerErrors.username && <div className="flex items-center mt-1 text-red-500 text-sm"><AlertCircle className="w-4 h-4 mr-1" />{registerErrors.username}</div>}
+                                            </div>
+
+                                            <div className="mb-4">
+                                                <label className="block text-gray-700 font-medium mb-2 text-sm">Email</label>
+                                                <div className="relative">
+                                                    <Mail className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                                                    <input
+                                                        type="email"
+                                                        name="email"
+                                                        value={registerData.email}
+                                                        onChange={handleRegisterChange}
+                                                        placeholder="email@example.com"
+                                                        className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 ${
+                                                            registerErrors.email ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-pink-500'
+                                                        }`}
+                                                    />
+                                                </div>
+                                                {registerErrors.email && <div className="flex items-center mt-1 text-red-500 text-sm"><AlertCircle className="w-4 h-4 mr-1" />{registerErrors.email}</div>}
+                                            </div>
+
+                                            <div className="mb-4">
+                                                <label className="block text-gray-700 font-medium mb-2 text-sm">Nomor HP</label>
+                                                <div className="relative">
+                                                    <Phone className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                                                    <input
+                                                        type="tel"
+                                                        name="phoneNumber"
+                                                        value={registerData.phoneNumber}
+                                                        onChange={handleRegisterChange}
+                                                        placeholder="08xxxxxxxxxx"
+                                                        className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 ${
+                                                            registerErrors.phoneNumber ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-pink-500'
+                                                        }`}
+                                                    />
+                                                </div>
+                                                {registerErrors.phoneNumber && <div className="flex items-center mt-1 text-red-500 text-sm"><AlertCircle className="w-4 h-4 mr-1" />{registerErrors.phoneNumber}</div>}
+                                            </div>
+
+                                            <div className="mb-6">
+                                                <label className="block text-gray-700 font-medium mb-2 text-sm">Password</label>
+                                                <div className="relative">
+                                                    <Lock className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                                                    <input
+                                                        type={showPassword ? 'text' : 'password'}
+                                                        name="password"
+                                                        value={registerData.password}
+                                                        onChange={handleRegisterChange}
+                                                        placeholder="Min 8 karakter"
+                                                        className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:outline-none focus:ring-2 ${
+                                                            registerErrors.password ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-pink-500'
+                                                        }`}
+                                                    />
+                                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                                                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                                    </button>
+                                                </div>
+                                                {registerErrors.password && <div className="flex items-center mt-1 text-red-500 text-sm"><AlertCircle className="w-4 h-4 mr-1" />{registerErrors.password}</div>}
+                                            </div>
+
+                                            <button
+                                                onClick={handleRegister}
+                                                className="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition shadow-md"
+                                            >
+                                                Daftar
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            <button onClick={() => handleSocialLogin('Google')} className="w-full bg-white border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-50 transition flex items-center justify-center gap-2">
+                                                <span className="font-bold">G</span> Daftar dengan Google
+                                            </button>
+                                            <button onClick={() => handleSocialLogin('Facebook')} className="w-full bg-[#1877F2] text-white py-3 rounded-lg font-semibold hover:bg-[#166fe5] transition">
+                                                Daftar dengan Facebook
+                                            </button>
+                                            <button onClick={() => handleSocialLogin('Twitter')} className="w-full bg-[#1DA1F2] text-white py-3 rounded-lg font-semibold hover:bg-[#1a91da] transition">
+                                                Daftar dengan Twitter
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* === MODALS SECTION === */}
+
+                    {/* OTP Modal */}
+                    {showOTPModal && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 animate-fade-in">
+                            <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+                                <h3 className="text-2xl font-bold text-gray-800 mb-4">Verifikasi OTP</h3>
+                                <p className="text-gray-600 mb-6 text-sm">
+                                    Kode OTP telah dikirim. Demo Code: <span className="font-bold text-pink-600 text-lg tracking-wider">{generatedOTP}</span>
+                                </p>
+                                
+                                <div className="mb-4">
+                                    <input
+                                        type="text"
+                                        value={otp}
+                                        onChange={(e) => { setOtp(e.target.value); setOtpError(''); }}
+                                        maxLength={6}
+                                        placeholder="000000"
+                                        className={`w-full px-4 py-3 border rounded-lg text-center text-3xl font-semibold tracking-widest focus:outline-none focus:ring-2 ${
+                                            otpError ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-pink-500'
+                                        }`}
+                                    />
+                                    {otpError && <div className="flex items-center justify-center mt-2 text-red-500 text-sm"><AlertCircle className="w-4 h-4 mr-1" />{otpError}</div>}
+                                </div>
+
+                                <div className="flex gap-3">
+                                    <button onClick={() => { setShowOTPModal(false); setOtp(''); setOtpError(''); }} className="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition">Batal</button>
+                                    <button onClick={handleVerifyOTP} className="flex-1 bg-gradient-to-r from-pink-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition">Verifikasi</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Reset Password Modal - Request Email */}
+                    {showResetPassword && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                            <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full relative">
+                                <button onClick={closeResetPassword} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><X className="w-6 h-6"/></button>
+                                <h3 className="text-2xl font-bold text-gray-800 mb-2">Reset Password</h3>
+                                <p className="text-gray-600 mb-6 text-sm">Masukkan email Anda untuk menerima kode reset.</p>
+                                <div className="mb-6">
+                                    <label className="block text-gray-700 font-medium mb-2 text-sm">Email</label>
+                                    <input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:outline-none" placeholder="email@example.com"/>
+                                    {resetErrors.email && <p className="text-red-500 text-sm mt-1">{resetErrors.email}</p>}
+                                </div>
+                                <button onClick={handleResetPasswordRequest} className="w-full bg-pink-600 text-white py-3 rounded-lg font-semibold hover:bg-pink-700 transition">Kirim Kode</button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Reset Password Modal - Verify Token */}
+                    {showResetTokenModal && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                            <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+                                <h3 className="text-2xl font-bold text-gray-800 mb-2">Masukkan Token</h3>
+                                <p className="text-gray-600 mb-6 text-sm">Demo Token: <span className="font-bold text-pink-600">{generatedResetToken}</span></p>
+                                <div className="mb-6">
+                                    <input type="text" value={resetToken} onChange={(e) => setResetToken(e.target.value)} maxLength={6} className="w-full px-4 py-3 text-center text-2xl tracking-widest border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:outline-none" placeholder="000000"/>
+                                    {resetErrors.token && <p className="text-red-500 text-sm mt-1 text-center">{resetErrors.token}</p>}
+                                </div>
+                                <div className="flex gap-3">
+                                    <button onClick={closeResetPassword} className="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold">Batal</button>
+                                    <button onClick={handleVerifyResetToken} className="flex-1 bg-pink-600 text-white py-3 rounded-lg font-semibold hover:bg-pink-700">Verifikasi</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Reset Password Modal - New Password */}
+                    {showNewPasswordModal && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                            <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+                                <h3 className="text-2xl font-bold text-gray-800 mb-4">Buat Password Baru</h3>
+                                <div className="space-y-4 mb-6">
+                                    <div>
+                                        <label className="block text-gray-700 font-medium mb-1 text-sm">Password Baru</label>
+                                        <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:outline-none" />
+                                        {resetErrors.newPassword && <p className="text-red-500 text-sm mt-1">{resetErrors.newPassword}</p>}
+                                    </div>
+                                    <div>
+                                        <label className="block text-gray-700 font-medium mb-1 text-sm">Konfirmasi Password</label>
+                                        <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:outline-none" />
+                                        {resetErrors.confirmPassword && <p className="text-red-500 text-sm mt-1">{resetErrors.confirmPassword}</p>}
+                                    </div>
+                                </div>
+                                <button onClick={handleUpdatePassword} className="w-full bg-pink-600 text-white py-3 rounded-lg font-semibold hover:bg-pink-700 transition">Simpan Password</button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<AuthSystem />);
+    </script>
+</body>
+</html>
