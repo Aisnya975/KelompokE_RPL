@@ -1,0 +1,195 @@
+/* --- GOOGLE FONTS --- */
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+/* --- TAILWIND CORE --- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- BASE STYLES --- */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth; /* Membuat scroll antar section jadi halus */
+  }
+
+  body {
+    /* Warna backgroundColor hijau lumut dari tailwind.config.js */
+    @apply bg-backgroundColor text-black; 
+    font-family: "Lexend", sans-serif;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6, p, span, a, button, input {
+    font-family: "Montserrat", sans-serif;
+  }
+}
+
+/* --- COMPONENTS & UTILITIES --- */
+@layer components {
+  /* Class khusus untuk navigasi menu agar ada animasi underline */
+  .nav-link {
+    @apply relative cursor-pointer font-medium transition-all duration-300 hover:text-brightColor;
+  }
+
+  .nav-link::after {
+    content: '';
+    @apply absolute left-0 -bottom-1 w-0 h-0.5 bg-brightColor transition-all duration-300;
+  }
+
+  .nav-link:hover::after {
+    @apply w-full;
+  }
+}
+
+/* --- CUSTOM CLASS UNTUK HALAMAN LOGIN --- */
+.login-page-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #5F41E4; /* Warna ungu khusus login */
+}
+
+.login-container {
+  margin: 0 auto;
+  max-width: 410px;
+  width: 100%;
+  padding: 2rem 1.5rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.login-container .form-title {
+  text-align: center;
+  font-size: 1.37rem;
+  font-weight: 600;
+  margin-bottom: 1.87rem;
+}
+
+.social-login {
+  display: flex;
+  gap: 1.31rem;
+}
+
+.social-button {
+  display: flex;
+  gap: 0.81rem;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.75rem 0;
+  border-radius: 0.31rem;
+  align-items: center;
+  justify-content: center;
+  background: #F9F8FF;
+  border: 1px solid #D5CBFF;
+  transition: 0.3s ease;
+}
+
+.social-button:hover {
+  border-color: #5F41E4;
+  background: #f1eff9;
+}
+
+.separator {
+  position: relative;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.separator span {
+  z-index: 1;
+  font-weight: 500;
+  color: #6652BE;
+  position: relative;
+  background: #fff;
+  font-size: 1.06rem;
+  padding: 0 0.9rem;
+}
+
+.separator::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 1px;
+  width: 100%;
+  background: #bfb3f2;
+}
+
+/* --- FORM INPUT STYLES --- */
+.input-wrapper {
+  height: 54px;
+  width: 100%;
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.input-field {
+  width: 100%;
+  height: 100%;
+  outline: none;
+  font-size: 1.06rem;
+  border-radius: 0.31rem;
+  border: 1px solid #bfb3f2;
+  padding: 0px 1.25rem 0 3.12rem;
+  transition: 0.2s ease;
+}
+
+.input-field:focus {
+  border-color: #5F41E4;
+}
+
+.login-button {
+  border: none;
+  outline: none;
+  width: 100%;
+  height: 54px;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 1rem;
+  border-radius: 0.31rem;
+  background: #5F41E4;
+  transition: 0.3s ease;
+}
+
+.login-button:hover {
+  background: #4320df;
+}
+
+/* --- CUSTOM SCROLLBAR --- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-backgroundColor;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-brightColor rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4451a; 
+}
+
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded' !important;
+  display: inline-block;
+  line-height: 1;
+  white-space: nowrap;
+  /* Memastikan teks 'person' dll tidak muncul sebagai teks biasa */
+  speak: none; 
+}
